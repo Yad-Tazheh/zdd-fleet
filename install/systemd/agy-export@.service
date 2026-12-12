@@ -1,0 +1,41 @@
+[Unit]
+Description=agy branch export for %i (sandboxed)
+
+[Service]
+Type=oneshot
+User=agyw
+Group=agyw
+SupplementaryGroups=agyshare
+UMask=0007
+WorkingDirectory=/var/lib/agy-fleet
+Environment=HOME=/home/agyw
+Environment=AGY_FLEET_CONFIG=/opt/agy-fleet/session.json
+ExecStart=/usr/bin/python3 /opt/agy-fleet/fleet/export.py %i
+
+# ---- sandbox: the real wall on this host ----
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=tmpfs
+BindPaths=/home/agyw
+ReadWritePaths=/var/lib/agy-fleet/ws/%i /var/lib/agy-fleet/sessions/%i /var/lib/agy-fleet/outbox/%i
+InaccessiblePaths=-/var/lib/agy-fleet/requests-in
+InaccessiblePaths=-/var/lib/agy-fleet/requests -/var/lib/agy-fleet/watcher -/var/lib/agy-fleet/results -/etc/agy-fleet -/var/log/agy-fleet
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+CPUQuota=50%
+MemoryMax=2G
+TasksMax=512
+# host-specific InaccessiblePaths come from the drop-in written by install.sh
+
+[Install]
+WantedBy=multi-user.target

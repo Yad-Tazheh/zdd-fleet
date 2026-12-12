@@ -1,0 +1,18 @@
+[Unit]
+Description=agy-fleet watcher (GitHub issues -> agy sessions)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=agyfleet
+Group=agyfleet
+SupplementaryGroups=agyshare
+UMask=0007
+ExecStart=/usr/bin/python3 /opt/agy-fleet/fleet/watcher.py
+Restart=always
+RestartSec=30
+NoNewPrivileges=no
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,8 @@
+{
+  "agy-fleet": {
+    "SessionStart": [ { "command": "python3 /opt/agy-fleet/hooks/session_start.py", "timeout": 10 } ],
+    "PreToolUse": [ { "matcher": "*", "hooks": [ { "command": "python3 /opt/agy-fleet/hooks/gate.py", "timeout": 15 } ] } ],
+    "PostToolUse": [ { "matcher": "*", "hooks": [ { "command": "python3 /opt/agy-fleet/hooks/audit.py", "timeout": 10 } ] } ],
+    "Stop": [ { "command": "python3 /opt/agy-fleet/hooks/stop.py", "timeout": 60 } ]
+  }
+}

@@ -1,0 +1,5 @@
+#!/bin/bash
+# dsh (DeepSeek Harness CLI) for the fleet's dsh worker. Node and dsh are private to the fleet
+# (install/dsh.sh), so nothing else on the host sees them.
+export PATH="/opt/agy-fleet/node/bin:$PATH"
+exec /opt/agy-fleet/node/bin/node /opt/agy-fleet/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js "$@"

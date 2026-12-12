@@ -1,0 +1,17 @@
+{
+  "name": "zdd-fleet",
+  "version": "0.1.0",
+  "description": "Boss plugin for zdd-fleet: file coding tasks as GitHub issues for sandboxed Linux workers, wait for PRs, verify approval cards, and manage repo lessons.",
+  "author": {
+    "name": "ZeroDayDuo"
+  },
+  "license": "MIT",
+  "keywords": [
+    "fleet",
+    "workers",
+    "github",
+    "automation",
+    "agy",
+    "dsh"
+  ]
+}

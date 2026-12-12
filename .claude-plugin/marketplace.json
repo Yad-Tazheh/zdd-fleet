@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "zdd-fleet",
+  "description": "Boss plugin for zdd-fleet: dispatch coding tasks to sandboxed Linux hosts over GitHub.",
+  "owner": {
+    "name": "ZeroDayDuo"
+  },
+  "plugins": [
+    {
+      "name": "zdd-fleet",
+      "description": "Dispatch tasks to zdd-fleet worker hosts, wait for PRs, manage lessons, and verify server-change approval cards.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+#!/bin/bash
+# Live view of every agy session on this host. Read-only: it only tails log files.
+#   agy-watch          one tmux window per repo (Ctrl+B n = next, Ctrl+B d = detach)
+#   agy-watch --plain  everything in one stream
+STATE=/var/lib/agy-fleet/sessions
+shopt -s nullglob
+logs=("$STATE"/*/live.log)
+if [[ ${#logs[@]} -eq 0 ]]; then echo "no sessions yet (waiting for the first task)"; exec tail -F "$STATE"/*/live.log 2>/dev/null; fi
+if [[ ${1:-} == --plain ]] || ! command -v tmux >/dev/null; then exec tail -n 30 -F "${logs[@]}"; fi
+tmux kill-session -t agy-watch 2>/dev/null || true
+first=1
+for f in "${logs[@]}"; do
+  name=$(basename "$(dirname "$f")"); name=${name#*__}
+  if [[ $first == 1 ]]; then tmux new-session -d -s agy-watch -n "$name" "tail -n 50 -F '$f'"; first=0
+  else tmux new-window -t agy-watch -n "$name" "tail -n 50 -F '$f'"; fi
+done
+tmux new-window -t agy-watch -n all "tail -n 20 -F ${logs[*]}"
+exec tmux attach -t agy-watch
