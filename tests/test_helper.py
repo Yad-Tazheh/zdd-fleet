@@ -128,6 +128,21 @@ class Flow(unittest.TestCase):
         self.assertEqual(self.ran, [CMD])
         self.assertEqual(self.results()[0]["outcome"], "ran")
 
+    def test_approval_is_saved_before_it_runs_and_a_broken_item_blocks_nothing(self):
+        self.drop(self.REQ)
+        self.h.ingest()
+        sha16 = self.h.state["pending"]["1"]["sha"][:16]
+        self.gh.comments[self.PATH] = [{"user": {"login": "Owner"}, "body": f"/approve 1 {sha16}"}]
+        self.h.state["pending"]["2"] = dict(self.h.state["pending"]["1"], id=2, repo="Gone/repo")
+        real = self.gh.__call__
+        self.h.gh_call = lambda argv, input_text=None: (_ for _ in ()).throw(RuntimeError("404")) \
+            if "Gone/repo" in " ".join(argv) else real(argv, input_text)
+        self.h.check_decisions()                   # item 2 raises; item 1 still runs
+        self.assertEqual(self.ran, [CMD])
+        on_disk = json.load(open(self.h.state_path))
+        self.assertNotIn("1", on_disk["pending"])  # a restart cannot run it again
+        self.assertIn("2", self.h.state["pending"])
+
     def test_plan_runs_in_order_and_stops_at_failure(self):
         self.h.runner = lambda c: (self.ran.append(c) or ((1, "boom") if c == "false" else (0, "")))
         self.h.execute({"id": 1, "slug": SLUG, "repo": "ZeroDayDuo/demo", "issue": 3,

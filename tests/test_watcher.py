@@ -94,6 +94,17 @@ class Flow(unittest.TestCase):
     def result(self, status="OK", response="done: added README (abc123)"):
         append_jsonl(paths(SLUG, self.root)["results_log"], {"status": status, "response": response, "error": "boom"})
 
+    def test_one_broken_repo_does_not_stall_followups(self):
+        self.w.state["tasks"]["Gone/repo#1"] = {"repo": "Gone/repo", "issue": 1, "status": "done", "pr": 0,
+                                                "last_comment_id": 0, "slug": "Gone__repo", "branch": "agy/issue-1"}
+        self.w.state["tasks"][f"{REPO}#5"] = {"repo": REPO, "issue": 5, "status": "done", "pr": 0,
+                                               "last_comment_id": 0, "slug": SLUG, "branch": "agy/issue-5"}
+        real = self.gh.comments
+        self.gh.comments = lambda repo, n: (_ for _ in ()).throw(RuntimeError("404")) if repo == "Gone/repo" else real(repo, n)
+        self.gh._c[5] = [{"id": 7, "user": {"login": "Owner"}, "body": "also fix the typo"}]
+        self.w.collect_followups()
+        self.assertEqual(self.w.state["slugs"][SLUG]["queue"][0]["kind"], "followup")
+
     def test_only_owner_tasks_are_taken(self):
         self.gh.tasks = [task(5, author="mallory")]
         self.w.tick()

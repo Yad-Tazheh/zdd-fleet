@@ -201,7 +201,7 @@ def safe_json(path, default=None, limit=1024 * 1024):
 def fence(text, limit=6000):
     """Wrap untrusted text in a 4-backtick fence that it cannot break out of."""
     text = (text or "")[-limit:]
-    text = text.replace("````", "` ` ` `")
+    text = re.sub(r"`{4,}", lambda m: " ".join(m.group(0)), text)
     return f"````text\n{text}\n````"
 
 

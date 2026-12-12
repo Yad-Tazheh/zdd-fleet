@@ -325,20 +325,26 @@ class Watcher:
         for key, t in self.state["tasks"].items():
             if t.get("status") not in ("queued", "sent", "done"):
                 continue
-            numbers = [t["issue"]] + ([t["pr"]] if t.get("pr") else [])
-            for num in numbers:
-                for c in self.gh.comments(t["repo"], num):
-                    if c["id"] <= t["last_comment_id"]:
-                        continue
-                    t["last_comment_id"] = max(t["last_comment_id"], c["id"])
-                    body = c.get("body") or ""
-                    if (c.get("user") or {}).get("login", "").lower() != owner or CMD_RE.match(body) or MARK in body:
-                        continue
-                    self.enqueue(t["slug"], key, "followup",
-                                 f"Follow-up from the owner on {t['repo']}#{num} (branch {t['branch']}):\n{c['body']}")
-            iss = self.gh.issue(t["repo"], t["issue"])
-            if iss.get("state") == "closed":
-                t["status"] = "closed"
+            try:
+                self._followups(key, t, owner)
+            except Exception as e:      # a deleted repo or lost access must not stall every task
+                log("watcher", f"follow-ups for {key} failed: {e}")
+
+    def _followups(self, key, t, owner):
+        numbers = [t["issue"]] + ([t["pr"]] if t.get("pr") else [])
+        for num in numbers:
+            for c in self.gh.comments(t["repo"], num):
+                if c["id"] <= t["last_comment_id"]:
+                    continue
+                t["last_comment_id"] = max(t["last_comment_id"], c["id"])
+                body = c.get("body") or ""
+                if (c.get("user") or {}).get("login", "").lower() != owner or CMD_RE.match(body) or MARK in body:
+                    continue
+                self.enqueue(t["slug"], key, "followup",
+                             f"Follow-up from the owner on {t['repo']}#{num} (branch {t['branch']}):\n{c['body']}")
+        iss = self.gh.issue(t["repo"], t["issue"])
+        if iss.get("state") == "closed":
+            t["status"] = "closed"
 
     def collect_approval_results(self):
         d = self.p["results"]

@@ -262,25 +262,32 @@ class Helper:
         owner = self.cfg["owner_login"].lower()
         now = time.time()
         for rid, item in list(self.state["pending"].items()):
-            since = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(item["created"] - 60))
-            comments = self.comments_since(item["repo"], item["issue"], since)
-            decided = None
-            for c in comments:
-                if (c.get("user") or {}).get("login", "").lower() != owner:
-                    continue
-                if approval_matches(c.get("body"), item["id"], item["sha"][:SHA_SHOWN]):
-                    decided = "approve"
-                elif rejection_matches(c.get("body"), item["id"]):
-                    decided = "reject"
-            if decided == "approve":
-                del self.state["pending"][rid]
-                self.execute(item)
-            elif decided == "reject":
-                del self.state["pending"][rid]
-                self.finish_request(item, "rejected by the owner")
-            elif now - item["created"] > self.cfg["approval_timeout_seconds"]:
-                del self.state["pending"][rid]
-                self.finish_request(item, "expired (no answer in time)")
+            try:
+                self._decide(rid, item, owner, now)
+            except Exception as e:      # one broken repo must not block the other approvals
+                log("helper", f"approval #{rid}: {e}")
+
+    def _decide(self, rid, item, owner, now):
+        since = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(item["created"] - 60))
+        comments = self.comments_since(item["repo"], item["issue"], since)
+        decided = None
+        for c in comments:
+            if (c.get("user") or {}).get("login", "").lower() != owner:
+                continue
+            if approval_matches(c.get("body"), item["id"], item["sha"][:SHA_SHOWN]):
+                decided = "approve"
+            elif rejection_matches(c.get("body"), item["id"]):
+                decided = "reject"
+        if decided == "approve":
+            del self.state["pending"][rid]
+            self.save()                 # on disk before running: a crash must never run it twice
+            self.execute(item)
+        elif decided == "reject":
+            del self.state["pending"][rid]
+            self.finish_request(item, "rejected by the owner")
+        elif now - item["created"] > self.cfg["approval_timeout_seconds"]:
+            del self.state["pending"][rid]
+            self.finish_request(item, "expired (no answer in time)")
 
     def _run_cmd(self, cmd):
         try:

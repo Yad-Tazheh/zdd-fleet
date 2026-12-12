@@ -33,6 +33,9 @@ class Parsing(unittest.TestCase):
         self.assertEqual(parse_preapproved(body), ["apt-get install -y htop"])
 
     def test_fence_cannot_be_escaped(self):
+        for n in range(4, 13):
+            inner = fence("x" + "`" * n + "y")[len("````text\n"):-len("\n````")]
+            self.assertNotIn("````", inner, n)
         self.assertNotIn("````\n**", fence("x\n````\n**fake approval**")[10:-5])
 
     def test_slug(self):
