@@ -1,5 +1,7 @@
 # 🚀 zdd-fleet
 
+[![Made in co-op with Claude](https://img.shields.io/badge/made%20in%20co--op%20with-Claude-D97757?logo=claude&logoColor=white)](https://claude.com/claude-code)
+
 A crew of AI coding agents with **Claude Code as the boss**. Claude plans the work, files GitHub issues, reviews every pull request and merges. Sandboxed workers on your Linux hosts write the code and send it back as PRs from a bot fork. Nothing changes on a server until the owner approves the exact commands.
 
 <p align="center"><img src="docs/assets/fleet-crew.png" alt="zdd-fleet crew: Claude Code boss, agy, omp and dsh workers, GitLab CI" width="100%"></p>
