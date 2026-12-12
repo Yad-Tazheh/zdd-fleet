@@ -1,6 +1,7 @@
 # 🚀 zdd-fleet
 
 [![Made in co-op with Claude](https://img.shields.io/badge/made%20in%20co--op%20with-Claude-D97757?logo=claude&logoColor=white)](https://claude.com/claude-code)
+[![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-D97757?logo=claude&logoColor=white)](#-install-as-a-plugin) [![License: MIT](https://img.shields.io/github/license/Yad-Tazheh/zdd-fleet?color=blue)](LICENSE) [![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-3776AB?logo=python&logoColor=white)](https://www.python.org) [![Linux + systemd](https://img.shields.io/badge/runs%20on-Linux%20%2B%20systemd-FCC624?logo=linux&logoColor=black)](install/install.sh) [![Last commit](https://img.shields.io/github/last-commit/Yad-Tazheh/zdd-fleet)](https://github.com/Yad-Tazheh/zdd-fleet/commits/main)
 
 A crew of AI coding agents with **Claude Code as the boss**. Claude plans the work, files GitHub issues, reviews every pull request and merges. Sandboxed workers on your Linux hosts write the code and send it back as PRs from a bot fork. Nothing changes on a server until the owner approves the exact commands.
 
