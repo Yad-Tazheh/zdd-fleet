@@ -1,5 +1,3 @@
-<p align="center"><img src="docs/assets/banner.svg" alt="zdd-fleet banner" width="100%"></p>
-
 # 🚀 zdd-fleet
 
 A crew of AI coding agents with **Claude Code as the boss**. Claude plans the work, files GitHub issues, reviews every pull request and merges. Sandboxed workers on your Linux hosts write the code and send it back as PRs from a bot fork. Nothing changes on a server until the owner approves the exact commands.
