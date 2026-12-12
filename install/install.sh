@@ -31,7 +31,7 @@ Options:
   --apply                  Actually make the changes (requires root)
   --start                  Enable + start watcher and helper (after owner steps)
   --install-python         Let graphify install Python 3.10+ from distro repo if missing
-  --uninstall              Stop/disable units, remove units, sudoers, /opt/agy-fleet, agy-watch
+  --uninstall              Stop/disable units, remove units, sudoers, /opt/agy-fleet, agent-watch
   --purge                  With --uninstall: also delete /var/lib/agy-fleet, /etc/agy-fleet, users
   -h, --help               Show this help and exit
 EOF
@@ -71,7 +71,7 @@ if [[ $UNINSTALL -eq 1 ]]; then
   for u in "${UNITS[@]}"; do step rm -f "/etc/systemd/system/$u"; done
   step rm -rf /etc/systemd/system/agy-session@.service.d /etc/systemd/system/agy-export@.service.d
   step systemctl daemon-reload
-  step rm -f /etc/sudoers.d/agy-fleet /usr/local/bin/agy-watch /usr/local/bin/graphify
+  step rm -f /etc/sudoers.d/agy-fleet /usr/local/bin/agent-watch /usr/local/bin/agy-watch /usr/local/bin/graphify
   step rm -rf /opt/agy-fleet
   if [[ $PURGE -eq 1 ]]; then
     step rm -rf "$V" /etc/agy-fleet /var/log/agy-fleet
@@ -116,8 +116,8 @@ step mkdir -p /opt/agy-fleet
 step cp -r "$SRC/fleet" "$SRC/hooks" "$SRC/bin" /opt/agy-fleet/
 step chown -R root:root /opt/agy-fleet
 step chmod -R go-w /opt/agy-fleet
-step chmod 755 /opt/agy-fleet/bin/fleet-unit /opt/agy-fleet/bin/agy-watch
-step ln -sf /opt/agy-fleet/bin/agy-watch /usr/local/bin/agy-watch
+step chmod 755 /opt/agy-fleet/bin/fleet-unit /opt/agy-fleet/bin/agent-watch
+step ln -sf /opt/agy-fleet/bin/agent-watch /usr/local/bin/agent-watch
 
 note "3b. graphify (code graph for the workers; a fleet dependency)"
 GARGS=(); if [[ $APPLY -eq 1 ]]; then GARGS+=(--apply); fi
@@ -204,4 +204,4 @@ if [[ $START -eq 1 ]]; then
   [[ -s /etc/agy-fleet/helper.token ]] || { echo "helper token missing (step 8b)" >&2; exit 1; }
   step systemctl enable --now agy-fleet-helper.service agy-fleet-watcher.service
 fi
-note "done. Live view: agy-watch   Undo: $0 --uninstall --apply"
+note "done. Live view: agent-watch   Undo: $0 --uninstall --apply"

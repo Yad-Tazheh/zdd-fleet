@@ -5,7 +5,7 @@ Keeps ONE agy process open (--input-format stream-json), feeds it the inbox line
 watcher appends, and writes:
   raw.jsonl      every event (data for the watcher)
   results.jsonl  one line per finished turn
-  live.log       readable lines (what `agy-watch` shows)
+  live.log       readable lines (what `agent-watch` shows)
 Phase-0 facts: an errored turn ends the agy process (exit 3), and --conversation <id>
 restores memory. So this script exits with agy's code and systemd restarts it.
 """

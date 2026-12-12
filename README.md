@@ -12,7 +12,7 @@ A crew of AI coding agents with **Claude Code as the boss**. Claude plans the wo
 | 🤖 **agy** (Gemini) | Main worker on the Linux hosts, one sandboxed worker per host |
 | 🔀 **omp** | Local worker on the boss machine through a self-hosted LLM gateway (~290 models); dispatched outside this repo |
 | 🐋 **dsh** (DeepSeek harness) | Second worker type on the hosts (`-W dsh`), with the token saver built in |
-| 🏗️ **CI** | Every build and test runs on CI, never on the boss's laptop |
+| 🏗️ **CI** | Every build and test runs on CI, never on the boss's machine |
 
 ## 🔌 Install as a plugin
 
@@ -33,7 +33,7 @@ Then copy [`boss.env.example`](boss.env.example) to `~/.config/zdd-fleet/boss.en
 - 📋 **Tasks are GitHub issues** labelled `agy-task` and `host:<h>`, filed only by the owner.
 - 🍴 **Work comes back as a PR** from the bot's fork, with `Closes #N` in the body.
 - 🧠 **Claude Code is the boss**: it files tasks, reviews PRs, merges, and asks the owner for approvals.
-- 🔭 **Live view**: the owner can watch any worker over SSH with `agy-watch`.
+- 🔭 **Live view**: the owner can watch any worker over SSH with `agent-watch`.
 - 🏷️ **Per-task model**: a `model:<name>` label picks a model from the host's allow-list (`fleet/common.py`).
 - 🆕 **Fresh start**: each task begins a new agy conversation. Retries of the same task continue it.
 - 📊 **Token tally**: every finished turn posts a `📊 this turn:` line (tokens, steps, tool calls).
@@ -75,7 +75,7 @@ Then copy [`boss.env.example`](boss.env.example) to `~/.config/zdd-fleet/boss.en
 | `hooks/` | 🪝 agy hooks (`gate.py`, `stop.py`, `audit.py`, `session_start.py`), `hooks.json`, and the standing rules in `RULES.md` |
 | `install/` | ⚙️ `install.sh` (installer), `graphify.sh` (code-graph dependency), `selftest.sh` (host checks), and `systemd/` unit files |
 | `boss/` | 👔 Owner-side scripts: `fleet-task.sh` (with `task-template.md`), `fleet-run.sh`, `fleet-lesson.sh`, `fleet-approve.sh`, `fleet-status.sh`, `new-repo.sh`, `fleet_approve.py`, and `ROUTING.md` |
-| `bin/` | 🔧 `fleet-unit` (the only command the service user may sudo) and `agy-watch` (live view) |
+| `bin/` | 🔧 `fleet-unit` (the only command the service user may sudo) and `agent-watch` (live view) |
 | `tests/` | 🧪 Unit tests for the gate, helper, session, watcher, lessons, graphify, fleet-run, plugin kit and efficiency |
 | `docs/` | 📚 `QUICKSTART.md`, `USER-MANUAL.md`, `assets/` |
 | root | 📄 `boss.env.example` (boss config defaults template) and `CONTEXT.md` (paste-in project summary) |

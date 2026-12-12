@@ -91,8 +91,8 @@ Run these commands from the repo root on the owner's machine (where `gh` is logg
 
 **5.8 Watch a worker live**
 1. Log in to the host over SSH.
-2. Run `agy-watch`. It opens one tmux window per repo (Ctrl+B n for next, Ctrl+B d to detach).
-3. Run `agy-watch --plain` for one stream. The tool only reads log files.
+2. Run `agent-watch`. It opens one tmux window per repo (Ctrl+B n for next, Ctrl+B d to detach).
+3. Run `agent-watch --plain` for one stream. The tool only reads log files.
 
 **5.9 Set up a new repo for the fleet**
 1. Run `boss/new-repo.sh [--org <org>] [-H <host>] <name> "<description>"`. It creates a private repo under `<org>` (default `FLEET_ORG`) with a README, gives team `agy-fleet` triage, and creates the fleet labels.
